@@ -2886,7 +2886,7 @@ static string BuildMonthlyPlayerBoard(
         "*Motståndar-ELO är aktuell ELO (uppskattning, inte historisk match-ELO). Entry-impact: 70% entry success, 30% entry kills/match.*");
     sb.AppendLine($"*Minst {minimumMatches} gruppmatcher krävs. Nuvarande ELO ger inga bonuspoäng i sig.*");
     sb.AppendLine();
-    sb.AppendLine("*🤖 Kommentarerna är AI-genererade och väljs slumpmässigt.*");
+    sb.AppendLine("*🤖 Kommentarerna är förskrivna: personliga hyllningar eller slumpmässigt valda texter.*");
     sb.AppendLine("🐷 *Grisjuryn har talat. Beslutet kan inte överklagas.*");
 
     return sb.ToString();
@@ -2901,11 +2901,49 @@ static string PickMonthlyComment(string[] comments, string name) =>
     comments[Random.Shared.Next(comments.Length)]
         .Replace("{player}", EscapeDiscordMarkdown(name), StringComparison.Ordinal);
 
+// Personliga vinnarkommentarer för grisarna, oberoende av ELO-utvecklingen.
+// Matcha både smeknamn och faktiska FACEIT-nick utan hänsyn till versaler.
+static string? GetMonthlyPersonalWinnerComment(string name) =>
+    name.ToLowerInvariant() switch
+    {
+        "starscream" or "-starscream" =>
+            "När han inte dricker öl och dominerar pubquizen på Hudiks lokala hak, dominerar han på FACEIT. En man med många talanger.",
+        "bossen" or "bossen-_-" =>
+            "Precis som ett fint vin blir BOSSEN bara bättre med åren. Åldern är uppenbarligen en konkurrensfördel.",
+        "chrille" or "chrillebille" =>
+            "Mannen som skrev algoritmen vinner enligt algoritmen. Fullständigt transparent och absolut inte riggat.",
+        "roevklo" =>
+            "Mellan fisketurer och strategiska tupplurar har han tydligen hunnit bli månadens bästa spelare.",
+        "raveleif" =>
+            "Gnarpsnet-LANets okrönte konung visar att gammal LAN-rutin fortfarande levererar.",
+        "fenuh" or "fen0h" =>
+            "Day of Defeat-veteranen visar att gammal krigserfarenhet fortfarande betalar sig på FACEIT.",
+        "ibban" or "ibbann" =>
+            "Även känd som Johan ”Sins” bland damerna. Levererar uppenbarligen imponerande siffror även på servern.",
+        "smile" or "-__smile__-" or "-_smile_-" =>
+            "Mannen som myntade uttrycket ”Grisen” efter att ha terroriserat motståndarna med autosnipern. Nu står självaste urgrisen högst upp på pallen.",
+        "hebbe" or "hebben8or" =>
+            "Bajare i hjärtat och vinnare på servern. Äntligen en tabell där det blir förstaplats.",
+        "dillicious" =>
+            "WoW-proffs, mästerfiskare och knivspecialist. Oavsett om det är fisk eller motståndare så får han napp.",
+        "frode" or "frodefrode3" =>
+            "Mage i Azeroth, ölentusiast på fritiden och kommunens stolthet. Nu även månadens spelare.",
+        "fresta" =>
+            "The ultimate solo grinder. Tio matcher i rad, mentalt sammanbrott runt hörnet – men knappen för nästa match är redan tryckt.",
+        "vicyo" =>
+            "En riktig legend. Behöver ingen närmare presentation, resultaten talar för sig själva.",
+        _ => null
+    };
+
 // Vinnarkommentaren måste stämma med månadens faktiska ELO-utveckling.
 // Varje ELO-läge har 12 möjliga hyllningar så variationen inte försvinner.
 // Okänd ELO-förändring använder neutrala kommentarer och blir aldrig en påstådd klättring.
 static string PickMonthlyWinnerComment(string name, int? eloDelta)
 {
+    var personalComment = GetMonthlyPersonalWinnerComment(name);
+    if (personalComment is not null)
+        return personalComment;
+
     string[] bigClimbComments =
     {
         "👑 En månad, en kung, en jävla massa ELO. {player} har visat var skåpet ska stå. Resten får börja träna.",
